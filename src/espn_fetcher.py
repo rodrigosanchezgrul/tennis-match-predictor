@@ -109,7 +109,7 @@ def fetch_espn_matches(min_date_int: int, name_to_id: dict) -> pd.DataFrame:
             try:
                 req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
                 with urllib.request.urlopen(req, timeout=20) as resp:
-                    payload = json.loads(resp.read().decode("utf-8"))
+                    payload = json.loads(resp.read().decode("utf-8", errors="replace"))
             except Exception as exc:
                 print(f"Skipping ESPN {tour_label} {dr} ({exc})")
                 continue

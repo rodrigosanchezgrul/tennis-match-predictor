@@ -92,7 +92,7 @@ def fetch_upcoming_espn_matches() -> pd.DataFrame:
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=15) as resp:
-                payload = json.loads(resp.read().decode("utf-8"))
+                payload = json.loads(resp.read().decode("utf-8", errors="replace"))
         except Exception:
             continue
 
@@ -249,7 +249,7 @@ def load_leaderboard() -> pd.DataFrame:
 
 @st.cache_data
 def load_feature_cols() -> list:
-    with open("models/feature_cols.json") as f:
+    with open("models/feature_cols.json", encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -571,7 +571,7 @@ def fetch_espn_tournament_draw(tour_label: str):
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=15) as resp:
-            payload = json.loads(resp.read().decode("utf-8"))
+            payload = json.loads(resp.read().decode("utf-8", errors="replace"))
     except Exception:
         return None
 

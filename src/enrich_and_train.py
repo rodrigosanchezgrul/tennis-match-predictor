@@ -141,7 +141,7 @@ def fetch_espn_live_points():
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=15) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
+                data = json.loads(resp.read().decode("utf-8", errors="replace"))
             for ranking_block in data.get("rankings", []):
                 for entry in ranking_block.get("ranks", []):
                     ath = entry.get("athlete", {})
