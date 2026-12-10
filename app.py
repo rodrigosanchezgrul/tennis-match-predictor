@@ -21,6 +21,30 @@ st.set_page_config(
     layout="wide",
 )
 
+# --- Tennis Lab Custom Background ---
+st.markdown(
+    """
+    <style>
+    .stApp {
+        background:
+            radial-gradient(circle at 12% 10%, rgba(22, 163, 74, 0.08), transparent 36%),
+            radial-gradient(circle at 88% 14%, rgba(37, 99, 235, 0.08), transparent 38%),
+            linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%);
+        background-attachment: fixed;
+    }
+    [data-testid="stHeader"] {
+        background: rgba(248, 250, 252, 0.72);
+        backdrop-filter: blur(8px);
+    }
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+
 
 def _norm_name(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", (name or "").lower())
