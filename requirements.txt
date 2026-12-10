@@ -1,11 +1,11 @@
-pandas
-numpy
-scikit-learn
+﻿pandas
+numpy==2.5.5
+scikit-learn==1.9.1
 xgboost
 lightgbm
 matplotlib
 seaborn
-joblib
+joblib==1.6.0
 plotly
 streamlit
 supabase
