@@ -916,7 +916,7 @@ with tab_bracket:
     k3.metric("Tournament & Surface", custom_title.split("—")[0].strip(), f"{b_surface} • Best of {b_best_of}")
 
     st.markdown("---")
-    st.markdown(f"### ? Complete Tournament Forecast — Every Match & Win % ({custom_title})")
+    st.markdown(f"### ? 🏟️ Complete Tournament Forecast — Every Match & Win % ({custom_title})")
 
     # Visual side-by-side bracket columns across all rounds
     r_cols = st.columns(len(det_rounds))
@@ -932,7 +932,7 @@ with tab_bracket:
                 all_bracket_matches.append((f"{r_title} — {mr['Match']}: {mr['Player 1']} vs {mr['Player 2']}", mr["Player 1"], mr["Player 2"]))
 
     st.markdown("---")
-    st.markdown("### Inspect Any Match in This Tournament (Why the Model Picked the Winner)")
+    st.markdown("### 🔍 Inspect Any Match in This Tournament (Why the Model Picked the Winner)")
     sel_bm_idx = st.selectbox(
         "Choose any match from the bracket above to inspect its full stat & probability breakdown",
         range(len(all_bracket_matches)),
