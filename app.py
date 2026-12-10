@@ -730,7 +730,7 @@ def simulate_tournament_bracket(
     return det_rounds, odds_df
 
 
-st.title("ATP & WTA Machine Learning Match Predictor Lab")
+st.title("🎾 ATP & WTA Machine Learning Match Predictor Lab")
 st.caption("Chronological Surface-Elo + Age + Ranking Points + Career Trophies Engine • Live Supabase & ESPN Sync")
 
 players_df = load_players()
@@ -740,13 +740,13 @@ feature_cols = load_feature_cols()
 pipelines = load_all_pipelines(leaderboard_df["full_label"].tolist())
 
 tab_today, tab_bracket, tab1, tab2, tab3, tab4, tab5 = st.tabs([
-    "Today's Match Forecasts",
-    "Tournament Bracket Predictor",
-    "Custom Matchup Simulator",
-    "Model Leaderboard & Overfitting Lab",
-    "Diagnostic Graphs & Learning Curves",
-    "ATP / WTA Elo & Trophy Rankings",
-    "Player Match History",
+    "📅 Today's Match Forecasts",
+    "🏆 Tournament Bracket Predictor",
+    "⚔️ Custom Matchup Simulator",
+    "🏅 Model Leaderboard & Overfitting Lab",
+    "📈 Diagnostic Graphs & Learning Curves",
+    "📊 ATP / WTA Elo & Trophy Rankings",
+    "📜 Player Match History",
 ])
 
 with tab_today:
@@ -760,7 +760,7 @@ with tab_today:
     if upcoming_df.empty:
         st.info(
             "No scheduled ATP or WTA singles matches were found on ESPN for the next 48 hours "
-            "(either matches are between tournaments or in the off-season). Use **Custom Matchup Simulator** to simulate any pairing!"
+            "(either matches are between tournaments or in the off-season). Use **⚔️ Custom Matchup Simulator** to simulate any pairing!"
         )
     else:
         if slate_tour != "ALL":
@@ -1136,7 +1136,7 @@ with tab4:
     )
 
 with tab5:
-    st.subheader("Player Match History & Elo Progression (2015–Present)")
+    st.subheader("📜 Player Match History & Elo Progression (2015–Present)")
     hc1, hc2, hc3, hc4 = st.columns([1, 2, 1, 1])
     hist_tour = hc1.selectbox("Tour", ["ATP", "WTA"], key="hist_tour")
     hist_tour_players = players_df[players_df["tour"] == hist_tour].reset_index(drop=True)
