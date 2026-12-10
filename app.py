@@ -17,7 +17,7 @@ load_dotenv()
 
 st.set_page_config(
     page_title="ATP & WTA ML Match Predictor Lab",
-    page_icon="??",
+    page_icon="",
     layout="wide",
 )
 
@@ -141,7 +141,7 @@ def fetch_upcoming_espn_matches() -> pd.DataFrame:
                     sort_ts = 0.0
 
                 state = status_type.get("state", "pre")
-                status_badge = "?? LIVE" if state == "in" else f"?? {time_label}"
+                status_badge = "LIVE" if state == "in" else f"{time_label}"
 
                 rows.append({
                     "sort_ts": sort_ts,
@@ -432,7 +432,7 @@ def render_match_drivers(pipeline, X_row, p1, p2, p1_name: str, p2_name: str, su
     top3 = model_only.head(3)
     reasons = [f"**{r['Factor']}** ({r['Model Edge']})" for _, r in top3.iterrows() if r["Model Edge"] != "Even"]
     if reasons:
-        st.info("?? **Principal Drivers Behind This Prediction:** " + " • ".join(reasons))
+        st.info("**Principal Drivers Behind This Prediction:** " + " • ".join(reasons))
 
     c_left, c_right = st.columns([1.3, 1])
     with c_left:
@@ -664,7 +664,7 @@ def simulate_tournament_bracket(
                 "P1 Win %": round(prob1 * 100.0, 1),
                 "Player 2": p2,
                 "P2 Win %": round((1.0 - prob1) * 100.0, 1),
-                "Projected Winner": f"?? {winner}",
+                "Projected Winner": f"{winner}",
                 "Pick Type": note,
             })
             nxt_curr.append(winner)
@@ -698,15 +698,15 @@ def simulate_tournament_bracket(
             "Pts": int(p_info.get("ranking_points", 0)),
         }
         for r_idx, r_title in enumerate(r_names):
-            col_lbl = "?? Win Title %" if r_idx == len(r_names) - 1 else f"Reach {r_names[r_idx + 1]} %"
+            col_lbl = "Win Title %" if r_idx == len(r_names) - 1 else f"Reach {r_names[r_idx + 1]} %"
             row_dict[col_lbl] = round(reach_counts[p][r_idx + 1] / n_sims * 100.0, 1)
         odds_rows.append(row_dict)
 
-    odds_df = pd.DataFrame(odds_rows).sort_values("?? Win Title %", ascending=False).reset_index(drop=True)
+    odds_df = pd.DataFrame(odds_rows).sort_values("Win Title %", ascending=False).reset_index(drop=True)
     return det_rounds, odds_df
 
 
-st.title("?? ATP & WTA Machine Learning Match Predictor Lab")
+st.title("ATP & WTA Machine Learning Match Predictor Lab")
 st.caption("Chronological Surface-Elo + Age + Ranking Points + Career Trophies Engine • Live Supabase & ESPN Sync")
 
 players_df = load_players()
@@ -716,13 +716,13 @@ feature_cols = load_feature_cols()
 pipelines = load_all_pipelines(leaderboard_df["full_label"].tolist())
 
 tab_today, tab_bracket, tab1, tab2, tab3, tab4, tab5 = st.tabs([
-    "?? Today's Match Forecasts",
-    "?? Tournament Bracket Predictor",
-    "?? Custom Matchup Simulator",
-    "?? Model Leaderboard & Overfitting Lab",
-    "?? Diagnostic Graphs & Learning Curves",
-    "?? ATP / WTA Elo & Trophy Rankings",
-    "?? Player Match History",
+    "Today's Match Forecasts",
+    "Tournament Bracket Predictor",
+    "Custom Matchup Simulator",
+    "Model Leaderboard & Overfitting Lab",
+    "Diagnostic Graphs & Learning Curves",
+    "ATP / WTA Elo & Trophy Rankings",
+    "Player Match History",
 ])
 
 with tab_today:
@@ -736,7 +736,7 @@ with tab_today:
     if upcoming_df.empty:
         st.info(
             "No scheduled ATP or WTA singles matches were found on ESPN for the next 48 hours "
-            "(either matches are between tournaments or in the off-season). Use **?? Custom Matchup Simulator** to simulate any pairing!"
+            "(either matches are between tournaments or in the off-season). Use **Custom Matchup Simulator** to simulate any pairing!"
         )
     else:
         if slate_tour != "ALL":
@@ -769,7 +769,7 @@ with tab_today:
                 "Tournament": m["Tournament"],
                 "Surface": m["Surface"],
                 "Matchup": f"{m['Player1']} vs {m['Player2']}",
-                "Predicted Winner": f"?? {fav_name}",
+                "Predicted Winner": f"{fav_name}",
                 "Win Prob %": round(fav_prob, 1),
                 "Model Consensus": consensus,
                 "P1 Elo / Pts": f"{p1['elo_overall']:.0f} / {int(p1['ranking_points']):,}",
@@ -814,7 +814,7 @@ with tab_today:
             render_match_drivers(pipelines[slate_model], sel_X, sel_p1, sel_p2, sel_m["Player1"], sel_m["Player2"], sel_m["Surface"])
 
 with tab_bracket:
-    st.subheader("?? Upcoming Tournament Bracket & Full Match-by-Match Predictor")
+    st.subheader("Upcoming Tournament Bracket & Full Match-by-Match Predictor")
     st.caption("Automatically loads the next upcoming ATP/WTA tournament on the calendar, forecasts every match in every round with exact win %, and predicts the champion.")
 
     UPCOMING_TOURNAMENTS = [
@@ -846,7 +846,7 @@ with tab_bracket:
     # Check if ESPN already has an active live draw for right now
     live_draw = fetch_espn_tournament_draw(b_tour)
     if live_draw:
-        custom_title = f"?? LIVE DRAW: {live_draw['name']} ({b_tour})"
+        custom_title = f"LIVE DRAW: {live_draw['name']} ({b_tour})"
         default_surf = live_draw["surface"]
         default_size = 16
         default_bo = 5 if (b_tour == "ATP" and _infer_level(live_draw["name"]) == "G") else 3
@@ -884,7 +884,7 @@ with tab_bracket:
     seed_slots = _standard_seed_order(b_size)
     bracket_order = [seeded_players[s - 1] for s in seed_slots]
 
-    with st.expander("??? Customize Players or Force Round-1 Upsets ('What-If' Bracket)"):
+    with st.expander("? Customize Players or Force Round-1 Upsets ('What-If' Bracket)"):
         forced_r1 = {}
         ov_cols = st.columns(2)
         for m_i in range(b_size // 2):
@@ -906,17 +906,17 @@ with tab_bracket:
     )
 
     final_match_row = det_rounds[-1][1].iloc[0]
-    bracket_winner = final_match_row["Projected Winner"].replace("?? ", "")
+    bracket_winner = final_match_row["Projected Winner"].replace("", "")
     final_win_prob = max(final_match_row["P1 Win %"], final_match_row["P2 Win %"])
     champ_sim_row = odds_df.iloc[0]
 
     k1, k2, k3 = st.columns(3)
-    k1.metric("?? Predicted Bracket Champion", bracket_winner, f"{final_win_prob:.1f}% Win Chance in Final")
-    k2.metric("?? Highest Title Odds (1,000 Sims)", champ_sim_row["Player"], f"{champ_sim_row['?? Win Title %']:.1f}% Overall Title Odds")
-    k3.metric("?? Tournament & Surface", custom_title.split("—")[0].strip(), f"{b_surface} • Best of {b_best_of}")
+    k1.metric("Predicted Bracket Champion", bracket_winner, f"{final_win_prob:.1f}% Win Chance in Final")
+    k2.metric("Highest Title Odds (1,000 Sims)", champ_sim_row["Player"], f"{champ_sim_row['Win Title %']:.1f}% Overall Title Odds")
+    k3.metric("Tournament & Surface", custom_title.split("—")[0].strip(), f"{b_surface} • Best of {b_best_of}")
 
     st.markdown("---")
-    st.markdown(f"### ??? Complete Tournament Forecast — Every Match & Win % ({custom_title})")
+    st.markdown(f"### ? Complete Tournament Forecast — Every Match & Win % ({custom_title})")
 
     # Visual side-by-side bracket columns across all rounds
     r_cols = st.columns(len(det_rounds))
@@ -925,14 +925,14 @@ with tab_bracket:
         with col_box:
             st.markdown(f"#### {r_title}")
             for _, mr in r_df.iterrows():
-                w_clean = mr["Projected Winner"].replace("?? ", "")
-                p1_bold = f"**?? {mr['Player 1']} ({mr['P1 Win %']:.1f}%)**" if w_clean == mr["Player 1"] else f"{mr['Player 1']} ({mr['P1 Win %']:.1f}%)"
-                p2_bold = f"**?? {mr['Player 2']} ({mr['P2 Win %']:.1f}%)**" if w_clean == mr["Player 2"] else f"{mr['Player 2']} ({mr['P2 Win %']:.1f}%)"
+                w_clean = mr["Projected Winner"].replace("", "")
+                p1_bold = f"**{mr['Player 1']} ({mr['P1 Win %']:.1f}%)**" if w_clean == mr["Player 1"] else f"{mr['Player 1']} ({mr['P1 Win %']:.1f}%)"
+                p2_bold = f"**{mr['Player 2']} ({mr['P2 Win %']:.1f}%)**" if w_clean == mr["Player 2"] else f"{mr['Player 2']} ({mr['P2 Win %']:.1f}%)"
                 st.info(f"**{mr['Match']}**\n\n{p1_bold}\n\nvs\n\n{p2_bold}")
                 all_bracket_matches.append((f"{r_title} — {mr['Match']}: {mr['Player 1']} vs {mr['Player 2']}", mr["Player 1"], mr["Player 2"]))
 
     st.markdown("---")
-    st.markdown("### ?? Inspect Any Match in This Tournament (Why the Model Picked the Winner)")
+    st.markdown("### Inspect Any Match in This Tournament (Why the Model Picked the Winner)")
     sel_bm_idx = st.selectbox(
         "Choose any match from the bracket above to inspect its full stat & probability breakdown",
         range(len(all_bracket_matches)),
@@ -945,7 +945,7 @@ with tab_bracket:
     X_bm = build_matchup_row(bm_p1, bm_p2, b_tour, b_surface, int(b_best_of), feature_cols)
     render_match_drivers(pipelines[b_model], X_bm, bm_p1, bm_p2, bm_p1_name, bm_p2_name, b_surface)
 
-    with st.expander("?? View Full Round-by-Round Survival & Title Odds Table (1,000 Sims)"):
+    with st.expander("View Full Round-by-Round Survival & Title Odds Table (1,000 Sims)"):
         pct_cols = [c for c in odds_df.columns if "%" in c]
         st.dataframe(odds_df.style.format({c: "{:.1f}%" for c in pct_cols}), width="stretch", hide_index=True)
 with tab1:
@@ -1046,7 +1046,7 @@ with tab2:
     st.subheader("Train (2016–2024) vs. Out-of-Sample Test (2025–2026) Benchmark")
     def _classify_fit(row):
         if row["overfit_gap"] > 0.045:
-            return "?? Slight Overfit"
+            return "Slight Overfit"
         if "PCA" in str(row["feature_mode"]):
             return "? Good Fit (PCA)"
         return "? Good Fit"
