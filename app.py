@@ -134,7 +134,7 @@ def fetch_upcoming_espn_matches() -> pd.DataFrame:
                 raw_dt = comp.get("date") or ""
                 try:
                     dt_obj = datetime.fromisoformat(raw_dt.replace("Z", "+00:00"))
-                    time_label = dt_obj.strftime("%b %d • %H:%M UTC")
+                    time_label = dt_obj.strftime("%b %d â€¢ %H:%M UTC")
                     sort_ts = dt_obj.timestamp()
                 except Exception:
                     time_label = status_type.get("shortDetail") or "Scheduled"
@@ -310,8 +310,8 @@ def explain_matchup_drivers(pipeline, X_row: pd.DataFrame, p1, p2, p1_name: str,
         (
             "Career Titles (GS / M1000)",
             {"slam_diff": 0.0, "masters_diff": 0.0, "titles_diff": 0.0},
-            f"{int(p1.get('grand_slams', 0))} GS • {int(p1.get('masters_1000', 0))} M1000 ({int(p1.get('total_titles', 0))} tot)",
-            f"{int(p2.get('grand_slams', 0))} GS • {int(p2.get('masters_1000', 0))} M1000 ({int(p2.get('total_titles', 0))} tot)",
+            f"{int(p1.get('grand_slams', 0))} GS â€¢ {int(p1.get('masters_1000', 0))} M1000 ({int(p1.get('total_titles', 0))} tot)",
+            f"{int(p2.get('grand_slams', 0))} GS â€¢ {int(p2.get('masters_1000', 0))} M1000 ({int(p2.get('total_titles', 0))} tot)",
         ),
         (
             "Player Age & Peak Curve",
@@ -334,8 +334,8 @@ def explain_matchup_drivers(pipeline, X_row: pd.DataFrame, p1, p2, p1_name: str,
         (
             "Serve & Return Dominance (L20)",
             {"srv_diff": 0.0, "ret_diff": 0.0, "dom_ratio_diff": 0.0, "bp_saved_diff": 0.0, "straight_set_diff": 0.0},
-            f"Srv {float(p1.get('srv_won_20', 0.62)):.1%} • Ret {float(p1.get('ret_won_20', 0.38)):.1%}",
-            f"Srv {float(p2.get('srv_won_20', 0.62)):.1%} • Ret {float(p2.get('ret_won_20', 0.38)):.1%}",
+            f"Srv {float(p1.get('srv_won_20', 0.62)):.1%} â€¢ Ret {float(p1.get('ret_won_20', 0.38)):.1%}",
+            f"Srv {float(p2.get('srv_won_20', 0.62)):.1%} â€¢ Ret {float(p2.get('ret_won_20', 0.38)):.1%}",
         ),
     ]
 
@@ -394,9 +394,9 @@ def explain_matchup_drivers(pipeline, X_row: pd.DataFrame, p1, p2, p1_name: str,
     else:
         h2h_w1, h2h_w2 = 0, 0
 
-    h2h_edge = "Even (0–0)" if (h2h_w1 == h2h_w2) else (f"{p1_name} ({h2h_w1}–{h2h_w2})" if h2h_w1 > h2h_w2 else f"{p2_name} ({h2h_w2}–{h2h_w1})")
+    h2h_edge = "Even (0â€“0)" if (h2h_w1 == h2h_w2) else (f"{p1_name} ({h2h_w1}â€“{h2h_w2})" if h2h_w1 > h2h_w2 else f"{p2_name} ({h2h_w2}â€“{h2h_w1})")
     driver_rows.append({
-        "Factor": "Head-to-Head (2015–Now)",
+        "Factor": "Head-to-Head (2015â€“Now)",
         p1_name: f"{h2h_w1} wins",
         p2_name: f"{h2h_w2} wins",
         "Model Edge": h2h_edge,
@@ -412,9 +412,9 @@ def explain_matchup_drivers(pipeline, X_row: pd.DataFrame, p1, p2, p1_name: str,
     pct2 = (w2_tot / n2_tot * 100.0) if n2_tot else 0.0
     win_edge = "Even" if abs(pct1 - pct2) < 0.5 else (f"{p1_name} ({pct1:.1f}%)" if pct1 > pct2 else f"{p2_name} ({pct2:.1f}%)")
     driver_rows.append({
-        "Factor": "Overall Career Wins (2015–Now)",
-        p1_name: f"{w1_tot}W–{n1_tot - w1_tot}L ({pct1:.1f}%)",
-        p2_name: f"{w2_tot}W–{n2_tot - w2_tot}L ({pct2:.1f}%)",
+        "Factor": "Overall Career Wins (2015â€“Now)",
+        p1_name: f"{w1_tot}Wâ€“{n1_tot - w1_tot}L ({pct1:.1f}%)",
+        p2_name: f"{w2_tot}Wâ€“{n2_tot - w2_tot}L ({pct2:.1f}%)",
         "Model Edge": win_edge,
         "P1_Shift": 0.0,
         "Abs_Impact": -2.0,
@@ -432,7 +432,7 @@ def render_match_drivers(pipeline, X_row, p1, p2, p1_name: str, p2_name: str, su
     top3 = model_only.head(3)
     reasons = [f"**{r['Factor']}** ({r['Model Edge']})" for _, r in top3.iterrows() if r["Model Edge"] != "Even"]
     if reasons:
-        st.info("?? **Principal Drivers Behind This Prediction:** " + " • ".join(reasons))
+        st.info("?? **Principal Drivers Behind This Prediction:** " + " â€¢ ".join(reasons))
 
     c_left, c_right = st.columns([1.3, 1])
     with c_left:
@@ -707,7 +707,7 @@ def simulate_tournament_bracket(
 
 
 st.title("?? ATP & WTA Machine Learning Match Predictor Lab")
-st.caption("Chronological Surface-Elo + Age + Ranking Points + Career Trophies Engine • Live Supabase & ESPN Sync")
+st.caption("Chronological Surface-Elo + Age + Ranking Points + Career Trophies Engine â€¢ Live Supabase & ESPN Sync")
 
 players_df = load_players()
 player_lookup = build_player_lookup(players_df)
@@ -762,7 +762,7 @@ with tab_today:
             if fav_prob < min_conf:
                 continue
 
-            match_label = f"[{m['Tour']}] {m['Player1']} vs {m['Player2']} — {m['Tournament']}"
+            match_label = f"[{m['Tour']}] {m['Player1']} vs {m['Player2']} â€” {m['Tournament']}"
             forecast_rows.append({
                 "Time / Status": m["Status"],
                 "Tour": m["Tour"],
@@ -797,7 +797,7 @@ with tab_today:
             dm1, dm2, dm3 = st.columns([2, 1, 2])
             with dm1:
                 st.metric(
-                    label=f"{sel_m['Player1']} (Age {sel_p1['age']:.1f} • {int(sel_p1['ranking_points']):,} pts • {int(sel_p1['grand_slams'])} GS / {int(sel_p1['masters_1000'])} M1000)",
+                    label=f"{sel_m['Player1']} (Age {sel_p1['age']:.1f} â€¢ {int(sel_p1['ranking_points']):,} pts â€¢ {int(sel_p1['grand_slams'])} GS / {int(sel_p1['masters_1000'])} M1000)",
                     value=f"{sel_prob1:.1%} Win Chance",
                     delta=f"Elo {sel_p1['elo_overall']:.0f} ({sel_m['Surface']}: {sel_p1[s_col]:.0f})",
                 )
@@ -805,7 +805,7 @@ with tab_today:
                 st.markdown(f"<div style='text-align:center; padding-top:10px;'><b>{sel_m['Surface']}</b><br>{sel_m['Status']}</div>", unsafe_allow_html=True)
             with dm3:
                 st.metric(
-                    label=f"{sel_m['Player2']} (Age {sel_p2['age']:.1f} • {int(sel_p2['ranking_points']):,} pts • {int(sel_p2['grand_slams'])} GS / {int(sel_p2['masters_1000'])} M1000)",
+                    label=f"{sel_m['Player2']} (Age {sel_p2['age']:.1f} â€¢ {int(sel_p2['ranking_points']):,} pts â€¢ {int(sel_p2['grand_slams'])} GS / {int(sel_p2['masters_1000'])} M1000)",
                     value=f"{(1.0 - sel_prob1):.1%} Win Chance",
                     delta=f"Elo {sel_p2['elo_overall']:.0f} ({sel_m['Surface']}: {sel_p2[s_col]:.0f})",
                 )
@@ -821,7 +821,7 @@ with tab_bracket:
         {"name": "Brisbane International (2027 Season Opener)", "start": "2027-01-03", "surface": "Hard", "size": 16, "best_of": 3},
         {"name": "Adelaide International (2027 Warm-Up)", "start": "2027-01-11", "surface": "Hard", "size": 16, "best_of": 3},
         {"name": "2027 Australian Open (First Grand Slam)", "start": "2027-01-17", "surface": "Hard", "size": 32, "best_of": 5},
-        {"name": "Indian Wells — BNP Paribas Open (Masters 1000)", "start": "2027-03-03", "surface": "Hard", "size": 32, "best_of": 3},
+        {"name": "Indian Wells â€” BNP Paribas Open (Masters 1000)", "start": "2027-03-03", "surface": "Hard", "size": 32, "best_of": 3},
         {"name": "Miami Open (Masters 1000)", "start": "2027-03-17", "surface": "Hard", "size": 32, "best_of": 3},
         {"name": "Rolex Monte-Carlo Masters (Clay Opener)", "start": "2027-04-03", "surface": "Clay", "size": 16, "best_of": 3},
         {"name": "2027 Roland-Garros (French Open)", "start": "2027-05-23", "surface": "Clay", "size": 32, "best_of": 5},
@@ -831,7 +831,7 @@ with tab_bracket:
 
     today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     future_events = [t for t in UPCOMING_TOURNAMENTS if t["start"] >= today_str] or UPCOMING_TOURNAMENTS
-    event_labels = [f"{t['name']} • Starts {t['start']} ({t['surface']})" for t in future_events]
+    event_labels = [f"{t['name']} â€¢ Starts {t['start']} ({t['surface']})" for t in future_events]
 
     bc1, bc2, bc3 = st.columns([1, 2.2, 1.8])
     b_tour = bc1.selectbox("Tour", ["ATP", "WTA"], key="b_tour")
@@ -862,7 +862,7 @@ with tab_bracket:
                 raw_seeded.append(nm)
         seeded_players = raw_seeded[:default_size]
     else:
-        custom_title = f"{ev['name']} — {b_tour} Draw"
+        custom_title = f"{ev['name']} â€” {b_tour} Draw"
         default_surf = ev["surface"]
         default_size = ev["size"]
         default_bo = 3 if (b_tour == "WTA" and ev["best_of"] == 5) else ev["best_of"]
@@ -913,10 +913,10 @@ with tab_bracket:
     k1, k2, k3 = st.columns(3)
     k1.metric("?? Predicted Bracket Champion", bracket_winner, f"{final_win_prob:.1f}% Win Chance in Final")
     k2.metric("?? Highest Title Odds (1,000 Sims)", champ_sim_row["Player"], f"{champ_sim_row['?? Win Title %']:.1f}% Overall Title Odds")
-    k3.metric("?? Tournament & Surface", custom_title.split("—")[0].strip(), f"{b_surface} • Best of {b_best_of}")
+    k3.metric("?? Tournament & Surface", custom_title.split("â€”")[0].strip(), f"{b_surface} â€¢ Best of {b_best_of}")
 
     st.markdown("---")
-    st.markdown(f"### ??? Complete Tournament Forecast — Every Match & Win % ({custom_title})")
+    st.markdown(f"### ??? Complete Tournament Forecast â€” Every Match & Win % ({custom_title})")
 
     # Visual side-by-side bracket columns across all rounds
     r_cols = st.columns(len(det_rounds))
@@ -929,7 +929,7 @@ with tab_bracket:
                 p1_bold = f"**?? {mr['Player 1']} ({mr['P1 Win %']:.1f}%)**" if w_clean == mr["Player 1"] else f"{mr['Player 1']} ({mr['P1 Win %']:.1f}%)"
                 p2_bold = f"**?? {mr['Player 2']} ({mr['P2 Win %']:.1f}%)**" if w_clean == mr["Player 2"] else f"{mr['Player 2']} ({mr['P2 Win %']:.1f}%)"
                 st.info(f"**{mr['Match']}**\n\n{p1_bold}\n\nvs\n\n{p2_bold}")
-                all_bracket_matches.append((f"{r_title} — {mr['Match']}: {mr['Player 1']} vs {mr['Player 2']}", mr["Player 1"], mr["Player 2"]))
+                all_bracket_matches.append((f"{r_title} â€” {mr['Match']}: {mr['Player 1']} vs {mr['Player 2']}", mr["Player 1"], mr["Player 2"]))
 
     st.markdown("---")
     st.markdown("### ?? Inspect Any Match in This Tournament (Why the Model Picked the Winner)")
@@ -976,17 +976,17 @@ with tab1:
         m1, m2, m3 = st.columns([2, 1, 2])
         with m1:
             st.metric(
-                label=f"{p1_name} (Age {p1_row['age']:.1f} • {int(p1_row['ranking_points']):,} pts)",
+                label=f"{p1_name} (Age {p1_row['age']:.1f} â€¢ {int(p1_row['ranking_points']):,} pts)",
                 value=f"{p1_prob:.1%} Win Chance",
-                delta=f"Elo {p1_row['elo_overall']:.0f} • {int(p1_row['grand_slams'])} GS / {int(p1_row['masters_1000'])} M1000",
+                delta=f"Elo {p1_row['elo_overall']:.0f} â€¢ {int(p1_row['grand_slams'])} GS / {int(p1_row['masters_1000'])} M1000",
             )
         with m2:
             st.markdown("<h3 style='text-align: center; padding-top: 15px;'>VS</h3>", unsafe_allow_html=True)
         with m3:
             st.metric(
-                label=f"{p2_name} (Age {p2_row['age']:.1f} • {int(p2_row['ranking_points']):,} pts)",
+                label=f"{p2_name} (Age {p2_row['age']:.1f} â€¢ {int(p2_row['ranking_points']):,} pts)",
                 value=f"{p2_prob:.1%} Win Chance",
-                delta=f"Elo {p2_row['elo_overall']:.0f} • {int(p2_row['grand_slams'])} GS / {int(p2_row['masters_1000'])} M1000",
+                delta=f"Elo {p2_row['elo_overall']:.0f} â€¢ {int(p2_row['grand_slams'])} GS / {int(p2_row['masters_1000'])} M1000",
             )
 
         st.subheader("Why the Model Favors This Player (Key Variables)")
@@ -999,21 +999,21 @@ with tab1:
             h2h = p1_hist[p1_hist["Opponent_UID"] == p2_row["player_id"]]
             p1_h2h_wins = int(h2h["Won"].sum()) if not h2h.empty else 0
             p2_h2h_wins = len(h2h) - p1_h2h_wins
-            st.subheader(f"Recent Form & Head-to-Head ({p1_name} {p1_h2h_wins} – {p2_h2h_wins} {p2_name})")
+            st.subheader(f"Recent Form & Head-to-Head ({p1_name} {p1_h2h_wins} â€“ {p2_h2h_wins} {p2_name})")
             if not h2h.empty:
-                with st.expander(f"View All {len(h2h)} Head-to-Head Meetings (2015–Present)"):
+                with st.expander(f"View All {len(h2h)} Head-to-Head Meetings (2015â€“Present)"):
                     st.dataframe(h2h[["Date", "Result", "Score", "Tournament", "Surface", "Round"]], width="stretch", hide_index=True)
 
             rc1, rc2 = st.columns(2)
             with rc1:
                 last10_p1 = p1_hist.head(10)
                 w10_1 = int(last10_p1["Won"].sum())
-                st.markdown(f"**{p1_name} — Latest 10 Matches ({w10_1}W – {len(last10_p1) - w10_1}L)**")
+                st.markdown(f"**{p1_name} â€” Latest 10 Matches ({w10_1}W â€“ {len(last10_p1) - w10_1}L)**")
                 st.dataframe(last10_p1[["Date", "Result", "Opponent", "Score", "Surface", "Tournament"]], width="stretch", hide_index=True)
             with rc2:
                 last10_p2 = p2_hist.head(10)
                 w10_2 = int(last10_p2["Won"].sum())
-                st.markdown(f"**{p2_name} — Latest 10 Matches ({w10_2}W – {len(last10_p2) - w10_2}L)**")
+                st.markdown(f"**{p2_name} â€” Latest 10 Matches ({w10_2}W â€“ {len(last10_p2) - w10_2}L)**")
                 st.dataframe(last10_p2[["Date", "Result", "Opponent", "Score", "Surface", "Tournament"]], width="stretch", hide_index=True)
 
         st.subheader("How All 12 Trained Models Vote on This Match")
@@ -1043,7 +1043,7 @@ with tab1:
             st.dataframe(X_match, width="stretch")
 
 with tab2:
-    st.subheader("Train (2016–2024) vs. Out-of-Sample Test (2025–2026) Benchmark")
+    st.subheader("Train (2016â€“2024) vs. Out-of-Sample Test (2025â€“2026) Benchmark")
     def _classify_fit(row):
         if row["overfit_gap"] > 0.045:
             return "?? Slight Overfit"
@@ -1112,7 +1112,7 @@ with tab4:
     )
 
 with tab5:
-    st.subheader("Player Match History & Elo Progression (2015–Present)")
+    st.subheader("Player Match History & Elo Progression (2015â€“Present)")
     hc1, hc2, hc3, hc4 = st.columns([1, 2, 1, 1])
     hist_tour = hc1.selectbox("Tour", ["ATP", "WTA"], key="hist_tour")
     hist_tour_players = players_df[players_df["tour"] == hist_tour].reset_index(drop=True)
@@ -1130,14 +1130,14 @@ with tab5:
         total_l = len(match_log) - total_w
         win_pct = (total_w / len(match_log)) * 100 if len(match_log) else 0.0
         k1, k2, k3, k4 = st.columns(4)
-        k1.metric("Career Record (2015–Now)", f"{total_w}W – {total_l}L", f"{win_pct:.1f}% Win Rate")
+        k1.metric("Career Record (2015â€“Now)", f"{total_w}W â€“ {total_l}L", f"{win_pct:.1f}% Win Rate")
         k2.metric("Age & Official Points", f"{sel_player['age']:.1f} yrs", f"{int(sel_player['ranking_points']):,} pts")
         k3.metric("Grand Slams / Masters 1000", f"{int(sel_player['grand_slams'])} GS / {int(sel_player['masters_1000'])} M1000", f"{int(sel_player['total_titles'])} Total Titles")
         k4.metric("Current Overall Elo", f"{sel_player['elo_overall']:.0f}", f"H:{sel_player['elo_hard']:.0f} C:{sel_player['elo_clay']:.0f} G:{sel_player['elo_grass']:.0f}")
 
         elo_series = match_log.dropna(subset=["Player Elo"]).iloc[::-1].copy()
         if len(elo_series) > 1:
-            fig_elo = px.line(elo_series, x="Date", y="Player Elo", hover_data=["Result", "Opponent", "Score", "Tournament", "Surface"], title=f"{hist_player_name} — Pre-Match Elo Rating Over Time")
+            fig_elo = px.line(elo_series, x="Date", y="Player Elo", hover_data=["Result", "Opponent", "Score", "Tournament", "Surface"], title=f"{hist_player_name} â€” Pre-Match Elo Rating Over Time")
             fig_elo.update_traces(line_color="#1f77b4", line_width=2)
             fig_elo.update_layout(height=320, margin=dict(l=20, r=20, t=45, b=20))
             st.plotly_chart(fig_elo, width="stretch")
