@@ -1,4 +1,4 @@
-﻿import calendar
+import calendar
 import json
 import re
 import urllib.request

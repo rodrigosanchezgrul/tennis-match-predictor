@@ -1,4 +1,4 @@
-﻿import os
+import os
 from collections import defaultdict
 import pandas as pd
 from dotenv import load_dotenv
