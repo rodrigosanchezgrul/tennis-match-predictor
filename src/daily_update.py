@@ -1,4 +1,4 @@
-import os
+﻿import os
 import sys
 from datetime import datetime, timezone
 
@@ -6,6 +6,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.elo_engine import (
     compute_elo_ratings,
+    grade_pending_predictions,
     load_historical_matches,
     upload_matches_to_supabase,
     upload_players_to_supabase,
@@ -21,6 +22,7 @@ def run_daily_sync():
 
     upload_players_to_supabase(players_df)
     upload_matches_to_supabase(enriched_matches)
+    grade_pending_predictions(enriched_matches)
     print(f"[{now_utc}] Daily sync complete!")
 
 

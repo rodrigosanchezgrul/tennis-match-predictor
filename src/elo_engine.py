@@ -196,3 +196,105 @@ if __name__ == "__main__":
     enriched_matches, players_df = compute_elo_ratings(matches_df)
     upload_players_to_supabase(players_df)
     upload_matches_to_supabase(enriched_matches)
+
+from datetime import datetime, timezone
+
+def build_pair_key(tour: str, tourney_date: str, uid_a: str, uid_b: str) -> str:
+    date_clean = str(tourney_date)[:10]
+    a, b = sorted([str(uid_a).strip(), str(uid_b).strip()])
+    return f"{str(tour).strip()}_{date_clean}_{a}_{b}"
+
+def log_match_prediction(
+    match_key: str,
+    tour: str,
+    tourney_date: str,
+    player1: str,
+    player2: str,
+    player1_uid: str,
+    player2_uid: str,
+    predicted_winner: str,
+    predicted_winner_uid: str,
+    win_prob: float,
+) -> None:
+    pair_key = build_pair_key(tour, tourney_date, player1_uid, player2_uid)
+    payload = {
+        "match_key": match_key,
+        "pair_key": pair_key,
+        "tour": tour,
+        "tourney_date": str(tourney_date)[:10],
+        "player1": player1,
+        "player2": player2,
+        "player1_uid": str(player1_uid),
+        "player2_uid": str(player2_uid),
+        "predicted_winner": predicted_winner,
+        "predicted_winner_uid": str(predicted_winner_uid),
+        "win_prob": float(win_prob),
+        "status": "pending",
+    }
+    supabase.table("match_predictions").upsert(payload, on_conflict="match_key").execute()
+
+def grade_pending_predictions(enriched_matches: pd.DataFrame) -> None:
+    if enriched_matches is None or enriched_matches.empty:
+        return
+
+    resp = (
+        supabase.table("match_predictions")
+        .select("*")
+        .eq("status", "pending")
+        .execute()
+    )
+    pending_rows = resp.data or []
+    if not pending_rows:
+        print("No pending match predictions to grade.")
+        return
+
+    df = enriched_matches.copy()
+    df["tourney_date"] = df["tourney_date"].astype(str).str[:10]
+    df["_pair_key"] = [
+        build_pair_key(t, d, w, l)
+        for t, d, w, l in zip(
+            df["tour"], df["tourney_date"], df["winner_uid"], df["loser_uid"]
+        )
+    ]
+
+    lookup = {}
+    for _, row in df.iterrows():
+        lookup[row["_pair_key"]] = row
+
+    graded_count = 0
+    now_iso = datetime.now(timezone.utc).isoformat()
+
+    for pred in pending_rows:
+        pkey = pred.get("pair_key") or build_pair_key(
+            pred.get("tour", ""),
+            pred.get("tourney_date", ""),
+            pred.get("player1_uid", ""),
+            pred.get("player2_uid", ""),
+        )
+        match_row = lookup.get(pkey)
+        if match_row is None:
+            continue
+
+        actual_winner_uid = str(match_row["winner_uid"]).strip()
+        actual_winner_name = (
+            pred["player1"]
+            if actual_winner_uid == str(pred.get("player1_uid", "")).strip()
+            else pred["player2"]
+            if actual_winner_uid == str(pred.get("player2_uid", "")).strip()
+            else actual_winner_uid
+        )
+        pred_winner_uid = str(pred.get("predicted_winner_uid", "")).strip()
+        is_correct = bool(pred_winner_uid and pred_winner_uid == actual_winner_uid)
+
+        supabase.table("match_predictions").update(
+            {
+                "actual_winner": actual_winner_name,
+                "actual_winner_uid": actual_winner_uid,
+                "is_correct": is_correct,
+                "status": "graded",
+                "graded_at": now_iso,
+            }
+        ).eq("id", pred["id"]).execute()
+        graded_count += 1
+
+    print(f"Graded {graded_count} pending match prediction(s).")

@@ -799,6 +799,27 @@ with tab_today:
                 "P1 Elo / Pts": f"{p1['elo_overall']:.0f} / {int(p1['ranking_points']):,}",
                 "P2 Elo / Pts": f"{p2['elo_overall']:.0f} / {int(p2['ranking_points']):,}",
             })
+            try:
+                from src.elo_engine import log_match_prediction
+                p1_uid = str(p1.get("player_id") or m.get("Player1_UID") or m["Player1"]).strip()
+                p2_uid = str(p2.get("player_id") or m.get("Player2_UID") or m["Player2"]).strip()
+                fav_uid = p1_uid if prob1_primary >= 0.5 else p2_uid
+                t_date = str(m.get("Date") or m.get("tourney_date") or datetime.now(timezone.utc).strftime("%Y-%m-%d"))[:10]
+                m_key = f"{m['Tour']}_{t_date}_{m.get('Tournament', '')}_{p1_uid}_{p2_uid}"
+                log_match_prediction(
+                    match_key=m_key,
+                    tour=str(m["Tour"]),
+                    tourney_date=t_date,
+                    player1=str(m["Player1"]),
+                    player2=str(m["Player2"]),
+                    player1_uid=p1_uid,
+                    player2_uid=p2_uid,
+                    predicted_winner=str(fav_name),
+                    predicted_winner_uid=fav_uid,
+                    win_prob=float(fav_prob / 100.0),
+                )
+            except Exception:
+                pass
             detailed_matches.append((match_label, m, p1, p2, X_m, prob1_primary))
 
         if not forecast_rows:
@@ -1195,3 +1216,57 @@ with tab5:
 
 
 
+
+def render_prediction_tracker():
+    st.markdown("---")
+    st.subheader("Prediction Accuracy Tracker")
+    try:
+        sb = get_supabase()
+        rows = (
+            sb.table("match_predictions")
+            .select("*")
+            .order("predicted_at", desc=True)
+            .limit(500)
+            .execute()
+            .data
+            or []
+        )
+    except Exception as exc:
+        st.info(f"Prediction tracker waiting on Supabase connection/table: {exc}")
+        return
+
+    total_predicted = len(rows)
+    graded = [r for r in rows if r.get("status") == "graded"]
+    correct = sum(1 for r in graded if r.get("is_correct") is True)
+    failed = sum(1 for r in graded if r.get("is_correct") is False)
+    pending = sum(1 for r in rows if r.get("status") != "graded")
+    accuracy = (correct / len(graded) * 100) if graded else 0.0
+
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Predicted", total_predicted)
+    c2.metric("Correct", correct, delta=f"{accuracy:.1f}% acc" if graded else None)
+    c3.metric("Failed", failed, delta_color="inverse")
+    c4.metric("Pending", pending)
+
+    if rows:
+        st.dataframe(
+            [
+                {
+                    "Date": r.get("tourney_date"),
+                    "Tour": r.get("tour"),
+                    "Matchup": f"{r.get('player1')} vs {r.get('player2')}",
+                    "Predicted": r.get("predicted_winner"),
+                    "Actual": r.get("actual_winner") or "-",
+                    "Result": (
+                        "Failed"
+                        if r.get("status") == "graded" and not r.get("is_correct")
+                        else ("Hit" if r.get("is_correct") else "Pending")
+                    ),
+                }
+                for r in rows[:25]
+            ],
+            width="stretch",
+            hide_index=True,
+        )
+
+render_prediction_tracker()
